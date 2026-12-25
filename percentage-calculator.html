@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b14">
+<title>Percent — Percentage Calculator</title>
+<style>
+:root{
+  color-scheme:dark;--bg:#070b14;--panel:#0d1422;--panel2:#101b2d;--line:#1c2d48;
+  --blue:#2588ff;--blue2:#55b0ff;--text:#f3f7ff;--muted:#8fa2bd;--danger:#ff7185;
+  --shadow:0 22px 70px rgba(0,0,0,.38)
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;padding:34px 18px 48px;color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:radial-gradient(ellipse at 50% -15%,rgba(24,112,238,.22),transparent 48%),var(--bg);
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{width:min(100%,780px);margin:0 auto}
+header{text-align:center;margin:10px 0 30px}
+.brand-mark{
+  display:inline-grid;place-items:center;width:46px;height:46px;border-radius:15px;
+  color:white;font-size:22px;font-weight:800;background:linear-gradient(145deg,#43a7ff,#0755cf);
+  box-shadow:0 0 32px rgba(37,136,255,.32);margin-bottom:14px
+}
+.eyebrow{color:var(--blue2);font-size:11px;letter-spacing:2.8px;font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(30px,6vw,43px);letter-spacing:-1.8px;margin:7px 0 8px}
+.subtitle{color:var(--muted);font-size:14px;margin:0}
+.shell{
+  background:linear-gradient(155deg,rgba(18,29,47,.97),rgba(10,16,28,.98));
+  border:1px solid rgba(79,133,202,.2);border-radius:25px;padding:clamp(17px,4vw,30px);
+  box-shadow:var(--shadow),0 0 55px rgba(19,105,224,.07)
+}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#080e19;border:1px solid var(--line);border-radius:15px;margin-bottom:25px}
+.tab{
+  border:1px solid transparent;background:transparent;color:var(--muted);border-radius:11px;
+  padding:13px 10px;font-size:13px;font-weight:700;transition:background .22s,color .22s,border-color .22s,transform .12s
+}
+.tab.active{background:linear-gradient(120deg,rgba(28,117,237,.28),rgba(27,75,143,.16));color:#fff;border-color:rgba(65,153,255,.42);box-shadow:inset 0 0 18px rgba(37,136,255,.08)}
+.tab:hover:not(.active){color:#dceaff;background:rgba(255,255,255,.035)}
+.tab:active,.btn:active,.icon-btn:active{transform:scale(.965)}
+.mode{animation:appear .24s ease both}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.mode-title{font-size:19px;font-weight:750;margin:0 0 5px;letter-spacing:-.4px}
+.mode-hint{font-size:13px;color:var(--muted);margin:0 0 23px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field label{display:block;color:#b8c8df;font-size:12px;font-weight:700;margin:0 0 9px}
+.input-wrap{position:relative}
+input{
+  display:block;width:100%;height:58px;border-radius:13px;border:1px solid #263b5a;
+  outline:none;background:#080f1c;color:#fff;padding:0 15px;font-size:18px;font-weight:650;
+  transition:border-color .2s,box-shadow .2s,background .2s
+}
+input::placeholder{color:#53657e;font-weight:450}
+input:focus{border-color:var(--blue);background:#0a1424;box-shadow:0 0 0 3px rgba(37,136,255,.13),0 0 22px rgba(37,136,255,.08)}
+.suffix{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#6f8eb7;font-size:13px;font-weight:700;pointer-events:none}
+.field.has-suffix input{padding-right:43px}
+.result-card{
+  margin-top:22px;padding:20px;border:1px solid rgba(50,137,255,.28);border-radius:17px;
+  background:radial-gradient(ellipse at 85% 0%,rgba(29,118,235,.16),transparent 55%),#0a1423;
+  min-height:146px;display:flex;flex-direction:column;justify-content:center
+}
+.result-label{font-size:11px;text-transform:uppercase;letter-spacing:1.8px;color:#83a9d7;font-weight:800}
+.result-value{font-size:clamp(29px,7vw,43px);font-weight:800;letter-spacing:-1.5px;line-height:1.2;margin:9px 0 5px;overflow-wrap:anywhere}
+.result-equation{font-size:13px;color:#9fb2cc;overflow-wrap:anywhere}
+.result-placeholder{color:#647894;font-size:15px;margin-top:12px}
+.error{color:var(--danger)!important}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.btn{
+  border:1px solid transparent;border-radius:11px;padding:11px 17px;min-height:43px;
+  font-size:13px;font-weight:750;transition:background .2s,border-color .2s,transform .12s,box-shadow .2s,color .2s
+}
+.btn-primary{color:white;background:linear-gradient(120deg,#2588ff,#1262d6);box-shadow:0 7px 20px rgba(19,105,224,.2)}
+.btn-primary:hover{background:linear-gradient(120deg,#48a0ff,#2177ed);box-shadow:0 8px 25px rgba(19,105,224,.32)}
+.btn-secondary{background:#111d2e;color:#c4d5ec;border-color:#263a56}
+.btn-secondary:hover{background:#182a42;border-color:#3b5d87;color:#fff}
+.btn:focus-visible,.tab:focus-visible,.icon-btn:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+.explanation{margin-top:17px;padding:15px 17px;border-radius:13px;background:rgba(6,12,22,.55);border:1px solid #1a2b43}
+.explanation h3{font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:#86a8d2;margin:0 0 9px}
+.steps{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#c3d4eb;font-size:13px;line-height:1.9;overflow-wrap:anywhere}
+.history{margin-top:25px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.section-head h2{font-size:15px;margin:0;letter-spacing:-.2px}
+.history-count{font-size:11px;color:var(--muted);margin-left:7px;font-weight:500}
+.text-btn{border:0;background:transparent;color:#78b5ff;font-size:12px;font-weight:700;padding:7px}
+.text-btn:hover{color:#fff}
+.history-list{display:grid;gap:8px}
+.history-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid #1a2a41;background:rgba(8,15,27,.7);border-radius:12px}
+.history-main{min-width:0}
+.history-expression{font-size:12px;color:#b6c8e0;overflow-wrap:anywhere}
+.history-answer{font-size:14px;font-weight:750;color:#fff;margin-top:4px;overflow-wrap:anywhere}
+.history-time{font-size:10px;color:#6e829e;white-space:nowrap}
+.empty-history{text-align:center;padding:21px 10px;border:1px dashed #263953;border-radius:12px;color:#71849f;font-size:12px}
+footer{text-align:center;color:#60738e;font-size:11px;margin:22px 0 0}
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,15px);opacity:0;pointer-events:none;
+  background:#eaf4ff;color:#09203d;border-radius:10px;padding:10px 16px;font-size:12px;font-weight:800;
+  box-shadow:0 8px 30px #0008;transition:opacity .2s,transform .2s;z-index:5
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:520px){
+  body{padding:20px 12px 32px}header{margin:7px 0 22px}.shell{border-radius:20px}
+  .tabs{gap:5px}.tab{font-size:11px;padding:12px 6px}.fields{gap:10px}
+  input{height:55px;font-size:16px;padding:0 11px}.field.has-suffix input{padding-right:34px}
+  .result-card{padding:17px;min-height:135px}.actions .btn{flex:1}
+}
+@media(max-width:360px){.fields{grid-template-columns:1fr}.tab{font-size:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="brand-mark">%</div>
+    <div class="eyebrow">Precision made simple</div>
+    <h1>Percentage Calculator</h1>
+    <p class="subtitle">Fast, clear answers to everyday percentage questions.</p>
+  </header>
+
+  <section class="shell" aria-label="Percentage calculator">
+    <nav class="tabs" aria-label="Calculator mode">
+      <button class="tab active" id="tabOf" type="button" aria-selected="true">What is X% of Y?</button>
+      <button class="tab" id="tabIs" type="button" aria-selected="false">X is what % of Y?</button>
+    </nav>
+
+    <section class="mode" id="modeOf">
+      <h2 class="mode-title">Find a percentage of a number</h2>
+      <p class="mode-hint">Enter a percentage and the value you want to calculate.</p>
+      <div class="fields">
+        <div class="field has-suffix">
+          <label for="percent">Percentage</label>
+          <input id="percent" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 50" aria-label="Percentage">
+          <span class="suffix">%</span>
+        </div>
+        <div class="field">
+          <label for="value">Number (value)</label>
+          <input id="value" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 95" aria-label="Number value">
+        </div>
+      </div>
+    </section>
+
+    <section class="mode" id="modeIs" hidden>
+      <h2 class="mode-title">Find what percentage a number is</h2>
+      <p class="mode-hint">Enter the part and the total (whole) amount.</p>
+      <div class="fields">
+        <div class="field">
+          <label for="part">Selected number (part)</label>
+          <input id="part" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 67" aria-label="Selected number">
+        </div>
+        <div class="field">
+          <label for="whole">Total number (whole)</label>
+          <input id="whole" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 9000" aria-label="Total number">
+        </div>
+      </div>
+    </section>
+
+    <div class="result-card" aria-live="polite" aria-atomic="true">
+      <div class="result-label">Your result</div>
+      <div class="result-value" id="result">—</div>
+      <div class="result-equation" id="equation">Your answer will appear here as you type.</div>
+      <div class="result-placeholder" id="resultHint">Enter both values to get started.</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="copyBtn" type="button">Copy result</button>
+      <button class="btn btn-secondary" id="resetBtn" type="button">Clear inputs</button>
+    </div>
+
+    <div class="explanation">
+      <h3>How it's calculated</h3>
+      <div class="steps" id="steps">The calculation breakdown will appear here.</div>
+    </div>
+
+    <section class="history">
+      <div class="section-head">
+        <h2>Recent calculations <span class="history-count" id="historyCount">0 saved</span></h2>
+        <button class="text-btn" id="clearHistory" type="button">Clear history</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-history">Your completed calculations will appear here.</div>
+      </div>
+    </section>
+  </section>
+  <footer>Runs privately in your browser · No internet or account required</footer>
+</main>
+<div class="toast" id="toast" role="status">Copied!</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const STORAGE_KEY = 'percent-calculator-history-v1';
+  let mode = 'of';
+  let currentCopyText = '';
+  let lastHistoryKey = '';
+  let toastTimer;
+
+  const inputs = ['percent','value','part','whole'];
+  const numberFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 12 });
+  const compactFormat = new Intl.NumberFormat(undefined, { notation:'compact', maximumFractionDigits: 3 });
+
+  function parseInput(id) {
+    const raw = $(id).value.trim().replace(/,/g, '').replace(/\s/g, '');
+    if (raw === '') return { empty:true };
+    // Accept ordinary decimal and scientific notation, but reject malformed values.
+    if (!/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(raw)) return { invalid:true };
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return { invalid:true };
+    return { value };
+  }
+
+  function format(value) {
+    if (!Number.isFinite(value)) return 'Out of range';
+    if (Object.is(value, -0)) value = 0;
+    const abs = Math.abs(value);
+    if (abs !== 0 && (abs < 1e-7 || abs >= 1e15)) {
+      return value.toExponential(8).replace(/\.?0+e/, 'e').replace('e+', 'e');
+    }
+    return numberFormat.format(Number(value.toPrecision(12)));
+  }
+
+  function formatInputValue(value) {
+    return numberFormat.format(value);
+  }
+
+  function setInvalid(message) {
+    $('result').textContent = 'Check your input';
+    $('result').classList.add('error');
+    $('equation').textContent = message;
+    $('resultHint').textContent = '';
+    $('steps').textContent = message;
+    currentCopyText = '';
+  }
+
+  function clearDisplay() {
+    $('result').textContent = '—';
+    $('result').classList.remove('error');
+    $('equation').textContent = 'Your answer will appear here as you type.';
+    $('resultHint').textContent = 'Enter both values to get started.';
+    $('steps').textContent = 'The calculation breakdown will appear here.';
+    currentCopyText = '';
+    lastHistoryKey = '';
+  }
+
+  function calculate() {
+    $('result').classList.remove('error');
+    const ids = mode === 'of' ? ['percent','value'] : ['part','whole'];
+    const parsed = ids.map(parseInput);
+    if (parsed.some(x => x.invalid)) {
+      setInvalid('Please enter valid numbers only. Commas are allowed.');
+      return;
+    }
+    if (parsed.some(x => x.empty)) {
+      clearDisplay();
+      return;
+    }
+
+    const [a,b] = parsed.map(x => x.value);
+    let result, expression, equation, breakdown;
+    if (mode === 'of') {
+      result = (a / 100) * b;
+      if (!Number.isFinite(result)) { setInvalid('This result is too large to display. Try smaller values.'); return; }
+      expression = `${format(a)}% of ${format(b)}`;
+      equation = `${format(a)}% of ${format(b)} = ${format(result)}`;
+      breakdown = `${format(a)} ÷ 100 × ${format(b)}\n= ${format(a / 100)} × ${format(b)}\n= ${format(result)}`;
+    } else {
+      if (b === 0) { setInvalid('The total number cannot be zero because division by zero is undefined.'); return; }
+      result = (a / b) * 100;
+      if (!Number.isFinite(result)) { setInvalid('This result is too large to display. Try smaller values.'); return; }
+      expression = `${format(a)} is what percentage of ${format(b)}?`;
+      equation = `${format(a)} is ${format(result)}% of ${format(b)}`;
+      breakdown = `(${format(a)} ÷ ${format(b)}) × 100\n= ${format(a / b)} × 100\n= ${format(result)}%`;
+    }
+
+    $('result').textContent = mode === 'of' ? format(result) : `${format(result)}%`;
+    $('equation').textContent = equation;
+    $('resultHint').textContent = mode === 'of' ? `${format(a)}% × ${format(b)}` : `${format(a)} out of ${format(b)}`;
+    $('steps').textContent = breakdown;
+    currentCopyText = equation;
+    const key = `${mode}|${a}|${b}|${result}`;
+    if (key !== lastHistoryKey) {
+      lastHistoryKey = key;
+      addHistory({ mode, expression, answer: mode === 'of' ? format(result) : `${format(result)}%`, equation, timestamp: Date.now() });
+    }
+  }
+
+  function getHistory() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(value) ? value.slice(0,50) : [];
+    } catch { return []; }
+  }
+  function saveHistory(items) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0,50))); }
+    catch { /* Storage may be disabled or full; calculations still work. */ }
+  }
+  function addHistory(item) {
+    const history = getHistory();
+    const previous = history[0];
+    if (previous && previous.equation === item.equation && previous.mode === item.mode) return;
+    history.unshift(item);
+    saveHistory(history);
+    renderHistory();
+  }
+  function renderHistory() {
+    const history = getHistory();
+    $('historyCount').textContent = `${history.length} saved`;
+    const list = $('historyList');
+    list.replaceChildren();
+    if (!history.length) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-history';
+      empty.textContent = 'Your completed calculations will appear here.';
+      list.appendChild(empty);
+      return;
+    }
+    history.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'history-item';
+      const main = document.createElement('div'); main.className = 'history-main';
+      const expression = document.createElement('div'); expression.className = 'history-expression'; expression.textContent = item.expression;
+      const answer = document.createElement('div'); answer.className = 'history-answer'; answer.textContent = item.answer;
+      const time = document.createElement('div'); time.className = 'history-time';
+      time.textContent = new Date(item.timestamp).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+      main.append(expression,answer); row.append(main,time); list.appendChild(row);
+    });
+  }
+
+  function switchMode(next) {
+    if (mode === next) return;
+    mode = next;
+    $('modeOf').hidden = next !== 'of';
+    $('modeIs').hidden = next !== 'is';
+    $('tabOf').classList.toggle('active', next === 'of');
+    $('tabIs').classList.toggle('active', next === 'is');
+    $('tabOf').setAttribute('aria-selected', String(next === 'of'));
+    $('tabIs').setAttribute('aria-selected', String(next === 'is'));
+    clearDisplay();
+    calculate();
+  }
+
+  function showToast(message) {
+    $('toast').textContent = message;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1600);
+  }
+
+  inputs.forEach(id => $(id).addEventListener('input', () => {
+    // A new edit is a new calculation; allow the same values to be recorded again after reset.
+    calculate();
+  }));
+  $('tabOf').addEventListener('click', () => switchMode('of'));
+  $('tabIs').addEventListener('click', () => switchMode('is'));
+  $('resetBtn').addEventListener('click', () => {
+    inputs.forEach(id => $(id).value = '');
+    clearDisplay();
+    const active = mode === 'of' ? 'percent' : 'part';
+    $(active).focus();
+  });
+  $('clearHistory').addEventListener('click', () => {
+    saveHistory([]);
+    renderHistory();
+    showToast('History cleared');
+  });
+  $('copyBtn').addEventListener('click', async () => {
+    if (!currentCopyText) { showToast('Nothing to copy yet'); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(currentCopyText);
+      } else {
+        const temp = document.createElement('textarea');
+        temp.value = currentCopyText; temp.style.position = 'fixed'; temp.style.opacity = '0';
+        document.body.appendChild(temp); temp.select();
+        const success = document.execCommand('copy'); temp.remove();
+        if (!success) throw new Error('Copy unavailable');
+      }
+      showToast('Copied!');
+    } catch { showToast('Could not copy — select the result'); }
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>
